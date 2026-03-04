@@ -1,0 +1,23 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/bionic64"
+
+  # Forward port 80 from VM to host
+  config.vm.network "forwarded_port", guest: 80, host: 8080
+
+  # Provisioning script
+  config.vm.provision "shell", inline: <<-SHELL
+    sudo apt-get update
+    sudo apt-get install -y nginx
+
+    sudo systemctl start nginx
+    sudo systemctl enable nginx
+
+    echo "<html>
+    <head><title>My Nginx Server</title></head>
+    <body>
+      <h1>Hello from Nginx running in Vagrant!</h1>
+      <p>This page is served from the VM.</p>
+    </body>
+    </html>" | sudo tee /var/www/html/index.html
+  SHELL
+end
